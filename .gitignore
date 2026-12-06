@@ -1,0 +1,24 @@
+# Build artifacts
+build/
+backend/build/
+public/
+*.o
+*.out
+eventflow_server
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Database & Environment
+*.db
+*.db-wal
+*.db-shm
+.env
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
