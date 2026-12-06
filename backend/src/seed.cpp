@@ -426,4 +426,33 @@ void seedDemoData(Database& db, const Config& cfg) {
     }
 }
 
+void resetAdminCredentials(Database& db, const Config& cfg) {
+    std::string adminEmail = !cfg.admin_email.empty() ? cfg.admin_email : "admin@eventflow.demo";
+    std::string adminPw = !cfg.admin_password.empty() ? cfg.admin_password : "Demo@12345";
+    std::string pwHash = hashPassword(adminPw);
+
+    std::lock_guard<std::mutex> lock(db.mutex());
+    Statement q(db.handle(), "SELECT id FROM users WHERE role = 'ADMIN' ORDER BY id ASC LIMIT 1");
+    if (q.step()) {
+        long long adminId = q.colInt64(0);
+        Statement u(db.handle(),
+            "UPDATE users SET email = ?, password_hash = ?, is_active = 1, updated_at = datetime('now') WHERE id = ?");
+        u.bindText(1, adminEmail);
+        u.bindText(2, pwHash);
+        u.bindInt64(3, adminId);
+        u.step();
+
+        Statement del(db.handle(), "DELETE FROM sessions WHERE user_id = ?");
+        del.bindInt64(1, adminId);
+        del.step();
+    } else {
+        Statement ins(db.handle(),
+            "INSERT INTO users (name, email, password_hash, role, organization, bio) "
+            "VALUES ('Elena Vance', ?, ?, 'ADMIN', 'EventFlow Inc.', 'Platform Administrator')");
+        ins.bindText(1, adminEmail);
+        ins.bindText(2, pwHash);
+        ins.step();
+    }
+}
+
 } // namespace eventflow

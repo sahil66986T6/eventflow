@@ -5,5 +5,6 @@
 namespace eventflow {
 
 void seedDemoData(Database& db, const Config& cfg);
+void resetAdminCredentials(Database& db, const Config& cfg);
 
 } // namespace eventflow

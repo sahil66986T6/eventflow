@@ -10,8 +10,17 @@
 
 namespace fs = std::filesystem;
 
-int main() {
+int main(int argc, char* argv[]) {
     try {
+        bool resetAdminFlag = false;
+        for (int i = 1; i < argc; ++i) {
+            if (std::string(argv[i]) == "--reset-admin") {
+                resetAdminFlag = true;
+            }
+        }
+        std::string resetEnv = eventflow::getEnvStr("RESET_ADMIN", "false");
+        bool resetAdminEnv = (resetEnv == "true" || resetEnv == "1" || resetEnv == "TRUE");
+
         eventflow::Config cfg = eventflow::loadConfig();
         std::cout << "[EventFlow] Starting C++17 server...\n";
         std::cout << "[EventFlow] DB_PATH=" << cfg.db_path
@@ -21,6 +30,15 @@ int main() {
         eventflow::Database db(cfg.db_path);
         db.initSchema();
         eventflow::seedDemoData(db, cfg);
+
+        if (resetAdminFlag || resetAdminEnv) {
+            eventflow::resetAdminCredentials(db, cfg);
+            std::string targetEmail = !cfg.admin_email.empty() ? cfg.admin_email : "admin@eventflow.demo";
+            std::cout << "[EventFlow] Admin credentials updated for " << targetEmail << "\n";
+            if (resetAdminFlag) {
+                return 0;
+            }
+        }
         std::cout << "[EventFlow] Database initialized successfully.\n";
 
         httplib::Server svr;

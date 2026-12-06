@@ -50,6 +50,7 @@ Copy `.env.example` to `.env` for local development. `backend/include/eventflow/
 | `DEMO_MODE` | `true` | Seeds fictional demo events, venues, and demo accounts when `true` |
 | `ADMIN_EMAIL` | — | Admin account email seeded on first startup |
 | `ADMIN_PASSWORD` | — | Admin account password seeded on first startup (overrides default demo password) |
+| `RESET_ADMIN` | `false` | Set to `true` (or run `./eventflow_server --reset-admin`) to update admin credentials in an existing database |
 | `GEMINI_API_KEY` | — | Google Gemini API key (free tier supported) for the AI assistant |
 
 ## Local Run Steps
