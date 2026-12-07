@@ -17,6 +17,7 @@ struct Config {
     std::string admin_email = "";
     std::string admin_password = "";
     std::string gemini_api_key = "";
+    std::string gemini_model = "gemini-3.5-flash";
 };
 
 inline std::string trimStr(const std::string& s) {
@@ -48,7 +49,9 @@ inline void loadDotEnv(const std::string& path = ".env") {
 
 inline std::string getEnvStr(const char* name, const std::string& def) {
     const char* val = std::getenv(name);
-    return (val && *val) ? std::string(val) : def;
+    if (!val) return def;
+    std::string trimmed = trimStr(std::string(val));
+    return !trimmed.empty() ? trimmed : def;
 }
 
 inline Config loadConfig() {
@@ -72,7 +75,8 @@ inline Config loadConfig() {
     cfg.demo_mode = (dm == "true" || dm == "1" || dm == "TRUE");
     cfg.admin_email = getEnvStr("ADMIN_EMAIL", "");
     cfg.admin_password = getEnvStr("ADMIN_PASSWORD", "");
-    cfg.gemini_api_key = getEnvStr("GEMINI_API_KEY", "");
+    cfg.gemini_api_key = trimStr(getEnvStr("GEMINI_API_KEY", ""));
+    cfg.gemini_model = trimStr(getEnvStr("GEMINI_MODEL", "gemini-3.5-flash"));
     return cfg;
 }
 
